@@ -1,8 +1,12 @@
 {
   inputs.nixpkgs.url = "github:nixos/nixpkgs/25.11";
   inputs.flake-utils.url = "github:numtide/flake-utils";
+  inputs.home-manager = {
+    url = "github:nix-community/home-manager/release-25.11";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
 
-  outputs = { self, nixpkgs, flake-utils, ... }:
+  outputs = { self, nixpkgs, flake-utils, home-manager, ... }:
     flake-utils.lib.eachSystem [ "x86_64-linux" ]
       (system:
         let
@@ -11,6 +15,8 @@
           hyprvoiceTest = import ./nixos/tests/hyprvoice.nix {
             inherit pkgs;
             hyprvoicePkg = hyprvoice;
+            homeManagerNixosModule = home-manager.nixosModules.home-manager;
+            homeManagerModule = self.homeManagerModules.hyprvoice;
           };
           hyprvoiceTestDriver = hyprvoiceTest.driverInteractive or hyprvoiceTest;
           hyprvoiceTestApp = pkgs.writeShellApplication {

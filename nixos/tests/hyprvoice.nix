@@ -1,4 +1,9 @@
-{ pkgs, hyprvoicePkg ? pkgs.hyprvoice }:
+{ pkgs
+, hyprvoicePkg ? pkgs.hyprvoice
+, homeManagerNixosModule
+, homeManagerModule
+,
+}:
 
 let
   user = "alice";
@@ -9,6 +14,8 @@ pkgs.testers.nixosTest {
   name = "hyprvoice";
 
   nodes.machine = { ... }: {
+    imports = [ homeManagerNixosModule ];
+
     users.users.${user} = {
       isNormalUser = true;
       extraGroups = [ "audio" "wheel" "pipewire" ];
@@ -20,7 +27,6 @@ pkgs.testers.nixosTest {
     environment.systemPackages = [
       pkgs.pipewire
       pkgs.pulseaudio
-      hyprvoicePkg
     ];
 
     security.rtkit.enable = true;
@@ -31,27 +37,25 @@ pkgs.testers.nixosTest {
       systemWide = true;
     };
 
-    systemd.user.services.hyprvoice = {
-      description = "Hyprvoice voice-to-text daemon";
-      after = [ "pipewire.service" ];
-      wants = [ "pipewire.service" ];
-      wantedBy = [ "default.target" ];
-      path = [
-        pkgs.pipewire
-        pkgs.wl-clipboard
-        pkgs.wtype
-        pkgs.libnotify
-        pkgs.ydotool
-      ];
-      environment = {
-        PIPEWIRE_RUNTIME_DIR = "/run/pipewire";
-        PULSE_RUNTIME_PATH = "/run/pulse";
-      };
-      serviceConfig = {
-        Type = "simple";
-        ExecStart = "${hyprvoicePkg}/bin/hyprvoice serve";
-        Restart = "on-failure";
-        RestartSec = "5";
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+      users.${user} = {
+        imports = [ homeManagerModule ];
+        home.stateVersion = "25.11";
+        services.hyprvoice = {
+          enable = true;
+          package = hyprvoicePkg;
+          userService = {
+            Service = {
+              Environment = [
+                "PIPEWIRE_RUNTIME_DIR=/run/pipewire"
+                "PULSE_RUNTIME_PATH=/run/pulse"
+              ];
+              ExecStartPre = [ ];
+            };
+          };
+        };
       };
     };
   };

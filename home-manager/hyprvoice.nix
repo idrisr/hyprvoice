@@ -3,13 +3,25 @@
 let
   cfg = config.services.hyprvoice;
 
+  servicePath = lib.makeBinPath (
+    [
+      pkgs.pipewire
+      pkgs.wl-clipboard
+      pkgs.wtype
+      pkgs.libnotify
+      pkgs.ydotool
+    ]
+    ++ cfg.extraPackages
+  );
+
   baseService = {
-    description = "Hyprvoice voice-to-text daemon";
-    documentation = [ "https://github.com/leonardotrapani/hyprvoice" ];
-    after = [ "pipewire.service" ];
-    wants = [ "pipewire.service" ];
-    wantedBy = [ "default.target" ];
-    serviceConfig = {
+    Unit = {
+      Description = "Hyprvoice voice-to-text daemon";
+      Documentation = [ "https://github.com/leonardotrapani/hyprvoice" ];
+      After = [ "pipewire.service" ];
+      Wants = [ "pipewire.service" ];
+    };
+    Service = {
       Type = "simple";
       ExecStart = "${cfg.package}/bin/hyprvoice serve";
       ExecStartPre = [
@@ -18,6 +30,10 @@ let
       ];
       Restart = "on-failure";
       RestartSec = "5";
+      Environment = [ "PATH=${servicePath}" ];
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
     };
   };
 
@@ -49,14 +65,17 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
-    systemd.user.services.hyprvoice = lib.recursiveUpdate baseService cfg.userService // {
-      path = [
-        pkgs.pipewire
-        pkgs.wl-clipboard
-        pkgs.wtype
-        pkgs.libnotify
-        pkgs.ydotool
-      ] ++ cfg.extraPackages;
-    };
+    systemd.user.services.hyprvoice =
+      let
+        userService = cfg.userService;
+        userServiceSection = userService.Service or { };
+        userEnvironment = lib.toList (userServiceSection.Environment or [ ]);
+        mergedService = lib.recursiveUpdate baseService userService;
+      in
+      mergedService // {
+        Service = (mergedService.Service or { }) // {
+          Environment = (baseService.Service.Environment or [ ]) ++ userEnvironment;
+        };
+      };
   };
 }

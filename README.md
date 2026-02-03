@@ -57,10 +57,10 @@ You can override the user systemd unit via `services.hyprvoice.userService` and 
 its PATH via `services.hyprvoice.extraPackages`.
 
 ```nix
-services.hyprvoice.userService.environment = {
-  PIPEWIRE_RUNTIME_DIR = "/run/pipewire";
-  PULSE_RUNTIME_PATH = "/run/pulse";
-};
+services.hyprvoice.userService.Service.Environment = [
+  "PIPEWIRE_RUNTIME_DIR=/run/pipewire"
+  "PULSE_RUNTIME_PATH=/run/pulse"
+];
 ```
 
 ## Run the VM test driver (interactive)
