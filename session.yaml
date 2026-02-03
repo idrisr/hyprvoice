@@ -1,0 +1,17 @@
+session_name: hyprvoice
+windows:
+- layout: main-vertical
+  options:
+    main-pane-width: 80
+  panes:
+  - shell_command:
+    - cd /home/hippoid/fun/hyprvoice
+  window_name: haskell
+- layout: tiled
+  shell_command_before:
+  - cd /home/hippoid/fun/hyprvoice && git status
+  window_name: latex
+- layout: tiled
+  shell_command_before:
+  - cd /home/hippoid/fun/hyprvoice && git status
+  window_name: agent
