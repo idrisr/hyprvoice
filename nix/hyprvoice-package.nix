@@ -1,19 +1,19 @@
 { lib, buildGoModule, fetchFromGitHub, go }:
 
-buildGoModule {
+buildGoModule rec {
   pname = "hyprvoice";
-  version = "0.1.13";
+  version = "1.0.0";
 
   src = fetchFromGitHub {
     owner = "LeonardoTrapani";
     repo = "hyprvoice";
-    rev = "v0.1.13";
-    hash = "sha256-mQZ06Go0p9ZeXci6bJCwCiJCkQkcmIcBp2UDb4y33to=";
+    rev = "v${version}";
+    hash = "sha256-geIjm5vChQwO44eSw8E9Tp8d4QkL3IGIdI7Xvpz9Eu8=";
   };
 
   subPackages = [ "cmd/hyprvoice" ];
   inherit go;
-  vendorHash = "sha256-qYZGccprn+pRbpVeO1qzSOb8yz/j/jdzPMxFyIB9BNA=";
+  vendorHash = "sha256-b1IsFlhj+xTQT/4PzL97YjVjjS7TQtcIsbeK3dLOxR4=";
   ldflags = [ "-s" "-w" ];
 
   postInstall = ''
