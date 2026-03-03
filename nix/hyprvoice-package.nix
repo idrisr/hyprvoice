@@ -2,13 +2,13 @@
 
 buildGoModule rec {
   pname = "hyprvoice";
-  version = "1.0.0";
+  version = "1.0.2";
 
   src = fetchFromGitHub {
     owner = "LeonardoTrapani";
     repo = "hyprvoice";
     rev = "v${version}";
-    hash = "sha256-geIjm5vChQwO44eSw8E9Tp8d4QkL3IGIdI7Xvpz9Eu8=";
+    hash = "sha256-ng17y53L9cyxSjupSGKyZkBXOGneJrjprjvODYch6EE=";
   };
 
   subPackages = [ "cmd/hyprvoice" ];

@@ -62,11 +62,3 @@ services.hyprvoice.userService.Service.Environment = [
   "PULSE_RUNTIME_PATH=/run/pulse"
 ];
 ```
-
-## Run the VM test driver (interactive)
-
-```bash
-nix run .#hyprvoice-vm
-```
-
-This launches the NixOS test driver in interactive mode.

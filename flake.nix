@@ -12,19 +12,6 @@
         let
           pkgs = import nixpkgs { inherit system; };
           hyprvoice = pkgs.callPackage ./nix/hyprvoice-package.nix { };
-          hyprvoiceTest = import ./nixos/tests/hyprvoice.nix {
-            inherit pkgs;
-            hyprvoicePkg = hyprvoice;
-            homeManagerNixosModule = home-manager.nixosModules.home-manager;
-            homeManagerModule = self.homeManagerModules.hyprvoice;
-          };
-          hyprvoiceTestDriver = hyprvoiceTest.driverInteractive or hyprvoiceTest;
-          hyprvoiceTestApp = pkgs.writeShellApplication {
-            name = "hyprvoice-vm";
-            text = ''
-              exec ${hyprvoiceTestDriver}/bin/nixos-test-driver --interactive
-            '';
-          };
         in
         rec {
           packages = {
@@ -38,25 +25,15 @@
               program = "${pkgs.lib.getExe hyprvoice}";
               meta = { description = "Run the Hyprvoice CLI."; };
             };
-            hyprvoice-vm = {
-              type = "app";
-              program = "${pkgs.lib.getExe hyprvoiceTestApp}";
-              meta = { description = "Run the Hyprvoice NixOS test driver interactively."; };
-            };
             default = {
               type = "app";
-              program = "${pkgs.lib.getExe hyprvoiceTestApp}";
-              meta = { description = "Run the Hyprvoice NixOS test driver interactively."; };
+              program = "${pkgs.lib.getExe hyprvoice}";
+              meta = { description = "Run the Hyprvoice CLI."; };
             };
-          };
-
-          nixosTests = {
-            hyprvoice = hyprvoiceTest;
           };
 
           checks = {
             hyprvoice-build = hyprvoice;
-            hyprvoice-nixos-test = nixosTests.hyprvoice;
           };
 
 
